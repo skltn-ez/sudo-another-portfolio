@@ -42,11 +42,8 @@ export default function Terminal() {
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const timer = setTimeout(
-      () => {
-        setBooted(true)
-        // preventScroll: never yank the page down to the terminal on mobile
-        inputRef.current?.focus({ preventScroll: true })
-      },
+      // don't focus the input here: it would swallow the j/k shortcuts
+      () => setBooted(true),
       reduced ? 300 : BOOT.length * 200 + 450,
     )
     return () => clearTimeout(timer)
@@ -68,7 +65,9 @@ export default function Terminal() {
       return
     }
 
-    const output = COMMANDS[cmd] ?? [`command not found: ${trimmed} — type 'help'`]
+    const output = Object.hasOwn(COMMANDS, cmd)
+      ? COMMANDS[cmd]
+      : [`command not found: ${trimmed} — type 'help'`]
     setCommands((prev) => [...prev, { cmd: trimmed, output }])
     setHistory((prev) => [trimmed, ...prev])
     setHistoryIndex(-1)
