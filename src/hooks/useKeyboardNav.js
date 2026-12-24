@@ -12,6 +12,22 @@ function scrollToSection(id) {
   })
 }
 
+// Just past the .section scroll-margin-top (68px), so a section we
+// scrolled to counts as current.
+const CURRENT_OFFSET = 100
+
+/** Index of the last section that has reached the nav, or -1 above the first. */
+function getCurrentIndex() {
+  const { scrollHeight } = document.documentElement
+  // the last section may be too short to ever reach the nav
+  if (window.scrollY + window.innerHeight >= scrollHeight - 2) return SECTION_IDS.length - 1
+
+  return SECTION_IDS.findLastIndex((id) => {
+    const el = document.getElementById(id)
+    return el !== null && el.getBoundingClientRect().top <= CURRENT_OFFSET
+  })
+}
+
 /**
  * Terminal-style keyboard navigation:
  *   j / k — move between sections (vim style)
@@ -32,14 +48,6 @@ export function useKeyboardNav() {
       const key = e.key.toLowerCase()
       if (!['j', 'k', '/'].includes(key)) return
 
-      // current section = first one whose top is below the fold's midline
-      const currentIndex = SECTION_IDS.findIndex((id) => {
-        const el = document.getElementById(id)
-        if (!el) return false
-        const rect = el.getBoundingClientRect()
-        return rect.top > 0 && rect.top < window.innerHeight / 2
-      })
-
       if (key === '/') {
         e.preventDefault()
         const input = document.getElementById('terminal-input')
@@ -51,16 +59,12 @@ export function useKeyboardNav() {
       }
 
       e.preventDefault()
-      if (key === 'k' && currentIndex <= 0) {
+      const current = getCurrentIndex()
+      if (key === 'k' && current <= 0) {
         scrollToSection('top')
         return
       }
-      let next
-      if (key === 'j') {
-        next = currentIndex === -1 ? 0 : Math.min(currentIndex + 1, SECTION_IDS.length - 1)
-      } else {
-        next = currentIndex === -1 ? 0 : Math.max(currentIndex - 1, 0)
-      }
+      const next = key === 'j' ? Math.min(current + 1, SECTION_IDS.length - 1) : current - 1
       scrollToSection(SECTION_IDS[next])
     }
 
