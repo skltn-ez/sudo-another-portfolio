@@ -1,38 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
+import { complete, runCommand } from '../commands.js'
+import { prefersReducedMotion } from '../scroll.js'
 
-/* Boot sequence — played once when the terminal appears. */
-const BOOT = [
-  { type: 'cmd', text: 'whoami' },
-  { type: 'out', text: 'mandip gautam — aka skltn · cs undergrad' },
-  { type: 'cmd', text: 'ls ~/projects' },
-  { type: 'out', text: 'liquidgallery/  library-mgmt/  movie-manager/  grade-portal/  portfolio/' },
-  { type: 'cmd', text: 'cat ~/now.txt' },
-  { type: 'out', text: 'studying → b.sc. (hons) computer science · herald college kathmandu' },
-  { type: 'out', text: 'building → liquidgallery · react native + expo' },
-  { type: 'out', text: 'learning → react native · system programming · linux' },
-  { type: 'cmd', text: 'git status' },
-  { type: 'ok', text: 'on branch main — nothing to commit, working tree clean' },
-]
+const PROMPT = '~$ '
 
-const COMMANDS = {
-  help: ['available: whoami · education · skills · projects · about · interests · socials · ls · date · clear · sudo'],
-  whoami: ['mandip gautam — aka skltn · cs undergrad'],
-  education: ['b.sc. (hons) computer science — herald college kathmandu · expected 2027'],
-  skills: ['js/ts · react · react native · node · python · c++ · sql · bash'],
-  projects: ['liquidgallery · library management system · movie manager · grade portal — details in §projects'],
-  about: ['cs undergrad who learns by building. clean ui, performance, developer tools.'],
-  interests: ['software engineering · react · react native · linux · developer tools · system programming · computer graphics · aviation · flight simulation'],
-  socials: ['github · linkedin · x · discord — links live in the nav & contact section'],
-  ls: ['liquidgallery/  library-mgmt/  movie-manager/  grade-portal/  portfolio/'],
-  date: [new Date().toUTCString()],
-  sudo: ['permission denied: nice try.'],
-}
-
-const PROMPT = 'skltn@portfolio:~$ '
+/* Played once when the terminal appears. Answers come from data.js. */
+const BOOT = ['whoami', 'ls', 'cat aurora'].map((cmd) => ({ cmd, output: runCommand(cmd) }))
+const BOOT_STEP = 0.35 // seconds between boot commands
 
 export default function Terminal() {
   const [booted, setBooted] = useState(false)
-  const [commands, setCommands] = useState([]) // { cmd, output: string[] }
+  const [entries, setEntries] = useState(BOOT)
   const [value, setValue] = useState('')
   const [history, setHistory] = useState([])
   const [historyIndex, setHistoryIndex] = useState(-1)
@@ -40,119 +18,113 @@ export default function Terminal() {
   const bodyRef = useRef(null)
 
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // don't focus the input here: it would swallow the j/k shortcuts
     const timer = setTimeout(
-      // don't focus the input here: it would swallow the j/k shortcuts
       () => setBooted(true),
-      reduced ? 300 : BOOT.length * 200 + 450,
+      prefersReducedMotion() ? 0 : BOOT.length * BOOT_STEP * 1000 + 200,
     )
     return () => clearTimeout(timer)
   }, [])
 
   useEffect(() => {
-    bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight })
-  }, [commands, booted])
+    // the intro stays at the top; follow the output once visitors type
+    if (entries !== BOOT) bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight })
+  }, [entries])
 
-  const run = (raw) => {
-    const trimmed = raw.trim()
-    const cmd = trimmed.toLowerCase()
-    if (!trimmed) return
-
-    if (cmd === 'clear') {
-      setCommands([])
-      setValue('')
-      setHistoryIndex(-1)
-      return
+  const run = () => {
+    const cmd = value.trim()
+    if (!cmd) return
+    if (cmd.toLowerCase() === 'clear') {
+      setEntries([])
+    } else {
+      const output = runCommand(cmd)
+      setEntries((prev) => [...prev, { cmd, output }])
     }
-
-    const output = Object.hasOwn(COMMANDS, cmd)
-      ? COMMANDS[cmd]
-      : [`command not found: ${trimmed} — type 'help'`]
-    setCommands((prev) => [...prev, { cmd: trimmed, output }])
-    setHistory((prev) => [trimmed, ...prev])
+    setHistory((prev) => [cmd, ...prev])
     setHistoryIndex(-1)
     setValue('')
+  }
+
+  const showHistory = (index) => {
+    const next = Math.max(-1, Math.min(index, history.length - 1))
+    setHistoryIndex(next)
+    setValue(history[next] ?? '')
   }
 
   const onKeyDown = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault()
-      run(value)
-      return
-    }
-    if (e.key === 'ArrowUp') {
+      run()
+    } else if (e.key === 'ArrowUp') {
       e.preventDefault()
-      const next = Math.min(historyIndex + 1, history.length - 1)
-      if (history[next] !== undefined) {
-        setHistoryIndex(next)
-        setValue(history[next])
-      }
-      return
-    }
-    if (e.key === 'ArrowDown') {
+      showHistory(historyIndex + 1)
+    } else if (e.key === 'ArrowDown') {
       e.preventDefault()
-      const next = historyIndex - 1
-      if (next >= 0) {
-        setHistoryIndex(next)
-        setValue(history[next])
-      } else {
-        setHistoryIndex(-1)
-        setValue('')
+      showHistory(historyIndex - 1)
+    } else if (e.key === 'Escape') {
+      // hand the keyboard back to the j/k shortcuts
+      inputRef.current?.blur()
+    } else if (e.key === 'Tab' && !e.shiftKey) {
+      // only swallow Tab when there is something to complete
+      const completed = complete(value)
+      if (completed) {
+        e.preventDefault()
+        setValue(completed)
       }
     }
   }
 
+  const focusInput = () => {
+    // leave text selection alone
+    if (window.getSelection()?.isCollapsed) inputRef.current?.focus({ preventScroll: true })
+  }
+
   return (
-    <div className="term" onClick={() => inputRef.current?.focus()}>
+    <div className="term" onClick={focusInput}>
       <div className="term-bar">
-        <span className="term-dot" />
-        <span className="term-dot mid" />
-        <span className="term-dot" />
-        <span className="term-title">skltn@portfolio: ~ — zsh</span>
+        <span className="term-title">skltn@portfolio</span>
+        <span className="term-tip">try: open aurora</span>
       </div>
       <div className="term-body" ref={bodyRef}>
-        {BOOT.map((line, i) => (
-          <div key={i} className="term-line" style={{ animationDelay: `${0.15 + i * 0.2}s` }}>
-            {line.type === 'cmd' && (
-              <>
+        <div role="log" aria-label="Terminal output">
+          {entries.map((entry, i) => (
+            <div
+              key={i}
+              className="term-entry"
+              style={{ animationDelay: booted ? '0s' : `${i * BOOT_STEP}s` }}
+            >
+              <div>
                 <span className="t-prompt">{PROMPT}</span>
-                <span className="t-cmd">{line.text}</span>
-              </>
-            )}
-            {line.type === 'out' && <span className="t-out">{line.text}</span>}
-            {line.type === 'ok' && <span className="t-ok">{line.text}</span>}
-          </div>
-        ))}
-
-        {commands.map((entry, i) => (
-          <div key={`c${i}`} className="term-line" style={{ animationDelay: '0s' }}>
-            <span className="t-prompt">{PROMPT}</span>
-            <span className="t-cmd">{entry.cmd}</span>
-            {entry.output.map((line, j) => (
-              <div key={j} className="t-out">
-                {line}
+                {entry.cmd}
               </div>
-            ))}
-          </div>
-        ))}
+              {entry.output.map((line, j) => (
+                <div key={j} className="t-out">
+                  {line}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
 
-        {booted && (
-          <div className="term-input-row">
-            <span className="t-prompt">{PROMPT}</span>
-            <input
-              id="terminal-input"
-              ref={inputRef}
-              className="term-input"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              onKeyDown={onKeyDown}
-              aria-label="Terminal input"
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck="false"
-            />
-          </div>
-        )}
+        <div className={`term-input-row${booted ? '' : ' waiting'}`}>
+          <span className="t-prompt" aria-hidden="true">
+            {PROMPT}
+          </span>
+          <input
+            id="terminal-input"
+            ref={inputRef}
+            className="term-input"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder="type help"
+            aria-label="Terminal input"
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck="false"
+          />
+        </div>
       </div>
     </div>
   )

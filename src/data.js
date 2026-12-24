@@ -1,122 +1,163 @@
 // ─────────────────────────────────────────────────────────────────
-//  SITE CONTENT — edit this file to update the whole site.
+//  SITE CONTENT — edit this file to update the whole site,
+//  including what the hero terminal answers.
 //
-//  TODO: replace the placeholders below with your real details:
-//   - profile.email
-//   - profile.socials[*].href
-//   - projects[*].repo / .demo (leave empty to hide the link)
+//  Anything left as '' is hidden, so nothing half-finished shows up.
+//  TODO: add your email and the social links you want to show.
 // ─────────────────────────────────────────────────────────────────
+import auroraImage from './assets/aurora.webp'
+import semesterImage from './assets/semesteros.webp'
+
+export const sections = ['projects', 'about', 'skills', 'experience', 'contact']
 
 export const profile = {
   name: 'SKLTN',
   fullName: 'Mandip Gautam',
-  tagline: 'I turn coursework into shipped software — and I genuinely enjoy it.',
+  tagline: 'I build Android and web apps, mostly to fix things that bother me in my own day.',
   degree: 'B.Sc. (Hons) Computer Science',
   school: 'Herald College Kathmandu',
-  studyNote: 'expected graduation 2027',
+  graduation: '2027',
   location: 'Nepal',
-  email: 'your.email@example.com', // TODO: replace with your real email
+  availability: 'open to internships',
+  email: '',
   socials: [
-    { label: 'github', href: 'https://github.com/your-handle' }, // TODO: replace
-    { label: 'linkedin', href: 'https://www.linkedin.com/in/your-name' }, // TODO: replace
-    { label: 'x', href: 'https://x.com/your-handle' }, // TODO: replace
-    { label: 'discord', href: 'https://discord.com/users/your-id' }, // TODO: replace
+    { label: 'github', href: 'https://github.com/skltn-ez' },
+    { label: 'linkedin', href: '' },
+    { label: 'x', href: '' },
+    { label: 'discord', href: '' },
   ],
   currently: [
-    'studying b.sc. (hons) computer science — herald college kathmandu',
-    'building liquidgallery — a react native + expo gallery app',
-    'learning react native · system programming · linux',
-    'looking for a summer 2026 software engineering internship',
+    'studying computer science at herald college kathmandu',
+    'building aurora, a personal assistant for android',
+    'learning system programming and computer networks',
+    'looking for a software engineering internship',
   ],
 }
 
-// Lines cycled by the typewriter effect in the hero.
-export const typingPhrases = [
-  'cs undergrad',
-  'react · react native · python · c++',
-  'linux & terminal enthusiast',
-  'building liquidgallery',
-]
-
 export const skills = [
-  { group: 'languages', items: ['javascript', 'typescript', 'python', 'c++', 'sql', 'bash'] },
-  { group: 'frameworks', items: ['react', 'react native', 'node.js', 'express', 'tailwind css', 'expo'] },
-  { group: 'databases', items: ['mysql', 'mariadb'] },
+  { group: 'languages', items: ['javascript', 'typescript', 'python', 'kotlin', 'dart', 'c++', 'sql', 'bash'] },
+  {
+    group: 'mobile',
+    items: ['flutter', 'jetpack compose', 'react native', 'expo'],
+  },
+  { group: 'web', items: ['react', 'node.js', 'express', 'tailwind css', 'fastapi'] },
+  { group: 'databases', items: ['sqlite', 'mysql', 'mariadb'] },
   { group: 'tools', items: ['git', 'github', 'linux', 'vs code', 'intellij idea'] },
-  { group: 'currently learning', items: ['react native', 'system programming', 'linux', 'computer networks'] },
+  { group: 'learning', items: ['system programming', 'computer networks'] },
 ]
 
 export const interests = [
-  'software engineering',
-  'react',
-  'react native',
-  'linux',
   'developer tools',
   'system programming',
   'computer graphics',
+  'linux',
   'aviation',
   'flight simulation',
 ]
 
-export const projects = [
+// Shown large, with a screenshot.
+// `slug` is what you type in the terminal: `open aurora`.
+export const featured = [
   {
-    featured: true,
-    index: '01',
-    name: 'LiquidGallery',
-    status: 'in progress',
-    desc: 'a gallery application built with react native and expo — focused on smooth media browsing, a clean ui, and performance.',
-    focus: ['smooth media browsing', 'clean ui', 'performance', 'image/video viewer'],
-    stack: ['react native', 'expo'],
-    repo: '', // TODO: add repo url
-    demo: '', // TODO: add demo url
+    slug: 'aurora',
+    name: 'Aurora',
+    desc: 'A personal assistant for Android. Type or say “spent 450 on lunch” and it files the expense. The same goes for tasks, reminders, meals and habits.',
+    points: [
+      'Works without an account or an AI key',
+      'Everything stays on the phone and can be exported',
+      'Scans barcodes, and reads receipts and meals from a photo with your own AI key',
+    ],
+    stack: ['flutter', 'dart', 'sqlite'],
+    image: auroraImage,
+    imageSize: [1800, 990],
+    alt: 'Aurora on two phones. In a chat, “remind me to call mom tomorrow at 6 pm” has become a reminder. Beside it is the Today screen in dark mode.',
+    repo: 'https://github.com/skltn-ez/aurora',
+    demo: 'https://github.com/skltn-ez/aurora/releases/latest',
+    demoLabel: 'download',
   },
   {
-    index: '02',
-    name: 'Library Management System',
-    desc: 'university team project.',
-    role: 'project manager',
-    why: 'my first real team project — I owned scrum, sprint planning, jira and the github workflow end to end.',
-    stack: ['scrum', 'jira', 'github'],
-    repo: '', // TODO: add repo url
-    demo: '',
-  },
-  {
-    index: '03',
-    name: 'Movie Manager',
-    desc: 'an application for organizing movie collections.',
-    repo: '', // TODO: add repo url
-    demo: '',
-  },
-  {
-    index: '04',
-    name: 'Student Grade Portal',
-    desc: 'an academic web application.',
-    repo: '', // TODO: add repo url
-    demo: '',
-  },
-  {
-    index: '05',
-    name: 'Personal Portfolio',
-    status: 'done',
-    desc: 'this site — a terminal-inspired react portfolio built for performance, keyboard navigation and a minimal bundle.',
-    why: 'the site itself is the project — no animation libraries, keyboard-first.',
-    stack: ['react', 'vite'],
-    repo: '', // TODO: add repo url
+    slug: 'semesteros',
+    name: 'SemesterOS',
+    desc: 'A semester planner for students. Upload your course documents, check what it found, and your deadlines and class times fill in the calendar.',
+    points: [
+      'Reads PDFs, spreadsheets and photos',
+      'Falls back to a built-in parser when there is no AI key',
+      'Calendar, assignments and a pomodoro timer in one place',
+    ],
+    stack: ['react', 'typescript', 'tailwind css', 'firebase'],
+    image: semesterImage,
+    imageSize: [1440, 900],
+    alt: 'The SemesterOS dashboard with demo data: assignments done, hours studied and a weekly summary.',
+    repo: 'https://github.com/skltn-ez/SemesterOS',
     demo: '',
   },
 ]
 
+// Shown as a directory listing below the featured projects.
+export const projects = [
+  {
+    slug: 'flowbar',
+    name: 'Flowbar',
+    desc: 'Live download and upload speed in the Android status bar. No internet permission and no third-party runtime libraries.',
+    stack: ['kotlin'],
+    repo: 'https://github.com/skltn-ez/flowbar',
+  },
+  {
+    slug: 'loupe',
+    name: 'Loupe',
+    desc: 'An Android gallery where videos zoom exactly like photos, even while they play.',
+    stack: ['kotlin', 'jetpack compose'],
+    repo: 'https://github.com/skltn-ez/Loupe',
+  },
+  {
+    slug: 'orbit',
+    name: 'Orbit',
+    desc: 'A day tracker for habits, food, money and plans, where every part of life has its own colour.',
+    stack: ['flutter', 'dart'],
+    repo: 'https://github.com/skltn-ez/orbit',
+  },
+  {
+    slug: 'prompter',
+    name: 'Prompt Enhancer',
+    desc: 'A Chrome extension that turns a rough prompt into a clearer one, right inside ChatGPT and Claude.',
+    stack: ['typescript'],
+    repo: 'https://github.com/skltn-ez/Prompter',
+  },
+  {
+    slug: 'aviation-risk',
+    name: 'Aviation Risk',
+    desc: 'Pulls structured incident data out of NTSB accident reports and serves it through an API. A university feasibility study.',
+    stack: ['python', 'fastapi'],
+    repo: 'https://github.com/skltn-ez/aviation-risk-poc',
+  },
+  {
+    slug: 'portfolio',
+    name: 'This site',
+    desc: 'Keyboard-first, with a working terminal and no animation library.',
+    stack: ['react', 'vite'],
+    repo: 'https://github.com/skltn-ez/sudo-another-portfolio',
+  },
+]
+
+// Projects without a public repo.
+export const earlier = [
+  { name: 'LiquidGallery', desc: 'a gallery app in react native and expo' },
+  { name: 'Library Management System', desc: 'a university team project I managed' },
+  { name: 'Movie Manager', desc: 'an app for organizing a movie collection' },
+  { name: 'Student Grade Portal', desc: 'an academic web app' },
+]
+
 export const experience = [
   {
-    period: 'current',
+    period: 'now',
     title: 'Computer Science Student',
     place: 'Herald College Kathmandu',
-    detail: 'pursuing a b.sc. (hons) in computer science, expected graduation 2027 — learning by building.',
+    detail: 'B.Sc. (Hons) in Computer Science, graduating in 2027.',
   },
   {
     period: '',
     title: 'Project Manager',
-    place: 'Library Management System · university project',
-    detail: 'sprint planning, team management, github workflow, jira and scrum for a university team project.',
+    place: 'Library Management System, university team project',
+    detail: 'My first real team project. I ran scrum, sprint planning, Jira and the GitHub workflow from start to finish.',
   },
 ]

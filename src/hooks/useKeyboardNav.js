@@ -1,16 +1,6 @@
 import { useEffect } from 'react'
-
-const SECTION_IDS = ['about', 'skills', 'projects', 'experience', 'contact']
-
-const prefersReducedMotion = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-function scrollToSection(id) {
-  document.getElementById(id)?.scrollIntoView({
-    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-    block: 'start',
-  })
-}
+import { sections } from '../data.js'
+import { scrollToSection } from '../scroll.js'
 
 // Just past the .section scroll-margin-top (68px), so a section we
 // scrolled to counts as current.
@@ -20,9 +10,9 @@ const CURRENT_OFFSET = 100
 function getCurrentIndex() {
   const { scrollHeight } = document.documentElement
   // the last section may be too short to ever reach the nav
-  if (window.scrollY + window.innerHeight >= scrollHeight - 2) return SECTION_IDS.length - 1
+  if (window.scrollY + window.innerHeight >= scrollHeight - 2) return sections.length - 1
 
-  return SECTION_IDS.findLastIndex((id) => {
+  return sections.findLastIndex((id) => {
     const el = document.getElementById(id)
     return el !== null && el.getBoundingClientRect().top <= CURRENT_OFFSET
   })
@@ -30,42 +20,33 @@ function getCurrentIndex() {
 
 /**
  * Terminal-style keyboard navigation:
- *   j / k — move between sections (vim style)
- *   /     — focus the hero terminal input
- * Shortcuts are ignored while typing in any input/textarea.
+ *   j / k — next / previous section (vim style)
+ *   1–5   — jump to a section by its number in the nav
+ *   /     — focus the hero terminal
+ * Ignored while typing, and when a modifier is held so browser
+ * shortcuts such as ctrl+1 keep working.
  */
 export function useKeyboardNav() {
   useEffect(() => {
     const onKeyDown = (e) => {
-      const target = e.target
-      if (
-        target &&
-        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
-      ) {
-        return
-      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.target instanceof Element && e.target.closest('input, textarea, [contenteditable]')) return
 
       const key = e.key.toLowerCase()
-      if (!['j', 'k', '/'].includes(key)) return
 
       if (key === '/') {
-        e.preventDefault()
         const input = document.getElementById('terminal-input')
-        if (input) {
-          window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
-          input.focus()
-        }
-        return
-      }
-
-      e.preventDefault()
-      const current = getCurrentIndex()
-      if (key === 'k' && current <= 0) {
+        if (!input) return
+        e.preventDefault()
         scrollToSection('top')
-        return
+        input.focus({ preventScroll: true })
+      } else if (key === 'j') {
+        scrollToSection(sections[Math.min(getCurrentIndex() + 1, sections.length - 1)])
+      } else if (key === 'k') {
+        scrollToSection(sections[getCurrentIndex() - 1] ?? 'top')
+      } else if (/^[1-9]$/.test(key) && sections[key - 1]) {
+        scrollToSection(sections[key - 1])
       }
-      const next = key === 'j' ? Math.min(current + 1, SECTION_IDS.length - 1) : current - 1
-      scrollToSection(SECTION_IDS[next])
     }
 
     window.addEventListener('keydown', onKeyDown)

@@ -1,19 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { profile, sections } from '../data.js'
 import { useScrollSpy } from '../hooks/useScrollSpy.js'
 
-const LINKS = [
-  { id: 'about', label: 'about', idx: '01' },
-  { id: 'skills', label: 'skills', idx: '02' },
-  { id: 'projects', label: 'projects', idx: '03' },
-  { id: 'experience', label: 'experience', idx: '04' },
-  { id: 'contact', label: 'contact', idx: '05' },
-]
-
-const SECTION_IDS = LINKS.map((l) => l.id)
-
 export default function Nav() {
-  const active = useScrollSpy(SECTION_IDS)
+  const active = useScrollSpy(sections)
   const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (!open) return undefined
+    const onKeyDown = (e) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open])
 
   return (
     <header className="nav">
@@ -23,27 +21,32 @@ export default function Nav() {
         </a>
 
         <nav className="nav-links" aria-label="Primary">
-          {LINKS.map((l) => (
+          {sections.map((id, i) => (
             <a
-              key={l.id}
-              href={`#${l.id}`}
-              className={active === l.id ? 'active' : undefined}
+              key={id}
+              href={`#${id}`}
+              className={active === id ? 'active' : undefined}
+              aria-current={active === id ? 'true' : undefined}
             >
-              <span className="nav-idx">{l.idx}.</span> {l.label}
+              <span className="nav-idx" aria-hidden="true">
+                {i + 1}
+              </span>{' '}
+              {id}
             </a>
           ))}
         </nav>
 
         <div className="nav-right">
-          <span className="nav-status" title="Open to internships & collaborations">
+          <span className="nav-status">
             <span className="status-dot" />
-            open to internships
+            {profile.availability}
           </span>
           <button
             type="button"
             className="nav-burger"
             aria-label="Toggle menu"
             aria-expanded={open}
+            aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
           >
             <span className="burger-bar" />
@@ -52,15 +55,19 @@ export default function Nav() {
         </div>
       </div>
 
-      <nav className={`nav-mobile ${open ? 'open' : ''}`} aria-label="Mobile">
-        {LINKS.map((l) => (
+      <nav id="mobile-menu" className={`nav-mobile ${open ? 'open' : ''}`} aria-label="Mobile">
+        {sections.map((id, i) => (
           <a
-            key={l.id}
-            href={`#${l.id}`}
-            className={active === l.id ? 'active' : undefined}
+            key={id}
+            href={`#${id}`}
+            className={active === id ? 'active' : undefined}
+              aria-current={active === id ? 'true' : undefined}
             onClick={() => setOpen(false)}
           >
-            <span className="nav-idx">{l.idx}.</span> {l.label}
+            <span className="nav-idx" aria-hidden="true">
+                {i + 1}
+              </span>{' '}
+              {id}
           </a>
         ))}
       </nav>

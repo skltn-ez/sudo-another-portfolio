@@ -1,19 +1,20 @@
 # sudo-another-portfolio
 
-A terminal-inspired portfolio for **Mandip Gautam (SKLTN)** — OLED black, electric lime, monospace typography, sharp corners, zero animation libraries.
+A terminal-inspired portfolio for **Mandip Gautam (SKLTN)** — OLED black, electric lime, monospace type.
+
+Live at [sudo-another-portfolio.vercel.app](https://sudo-another-portfolio.vercel.app)
 
 ## Features
 
-- **Interactive terminal** in the hero — try `help`, `whoami`, `education`, `projects`, `sudo`
-- Keyboard navigation: `j` / `k` move between sections, `/` focuses the terminal
-- Full `prefers-reduced-motion` support
-- No UI framework, no animation library — CSS transforms + `IntersectionObserver` only
-- ~68 KB gzipped total
+- **Working terminal** in the hero: `ls`, `cat aurora`, `open aurora`, `cd projects`, with history and tab completion
+- Keyboard navigation: `j` / `k` move between sections, `1`–`5` jump to one, `/` focuses the terminal and `Esc` leaves it
+- `prefers-reduced-motion` support
+- No UI framework and no animation library
 
 ## Stack
 
 - [React](https://react.dev) 19 + [Vite](https://vite.dev) 8
-- [JetBrains Mono](https://www.jetbrains.com/lp/mono/)
+- [JetBrains Mono](https://www.jetbrains.com/lp/mono/), self-hosted through Fontsource
 - [oxlint](https://oxc.rs) for linting
 
 ## Getting started
@@ -27,7 +28,11 @@ Open http://localhost:5173/
 
 ## Editing content
 
-All site content lives in one file: [`src/data.js`](src/data.js) — name, skills, projects, experience, interests, contact details. Update it and the whole site follows.
+Almost everything lives in [`src/data.js`](src/data.js): projects, skills, experience and contact details. The page and the terminal both read from it. The longer paragraphs are in `src/components/About.jsx` and `Contact.jsx`.
+
+- Links and the email are hidden while they are `''`.
+- Project screenshots go in `src/assets`.
+- The page title, description and share image (`public/og.png`) are set in `index.html`.
 
 ## Scripts
 
