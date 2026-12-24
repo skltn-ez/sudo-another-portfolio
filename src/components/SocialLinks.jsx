@@ -10,14 +10,17 @@ const ICONS = {
 export default function SocialLinks({ items }) {
   return (
     <div className="social-links">
-      {items.map((s) => {
-        const Icon = ICONS[s.label]
-        return Icon ? (
-          <a key={s.label} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label}>
-            <Icon />
-          </a>
-        ) : null
-      })}
+      {items
+        .filter((s) => s.href && ICONS[s.label])
+        .map((s) => {
+          const Icon = ICONS[s.label]
+          return (
+            <a key={s.label} href={s.href} target="_blank" rel="noreferrer">
+              <Icon />
+              {s.label}
+            </a>
+          )
+        })}
     </div>
   )
 }

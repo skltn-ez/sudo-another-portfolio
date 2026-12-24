@@ -3,12 +3,12 @@ export default function Footer() {
     <footer className="footer">
       <div className="container footer-inner">
         <span className="footer-mono">
-          © {new Date().getFullYear()} skltn — built with react + vite · zero frameworks were harmed
+          © {new Date().getFullYear()} Mandip Gautam. Built with React and Vite.
         </span>
         <div className="footer-right">
-          <span className="footer-hint">[j/k] sections · [/] terminal</span>
+          <span className="footer-hint">keys: j, k or 1–5 to move, / for the terminal</span>
           <a className="footer-top" href="#top">
-            [ back to top ]
+            back to top
           </a>
         </div>
       </div>
